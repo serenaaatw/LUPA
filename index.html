@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUPA – Gestión de Costos</title>
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Google Fonts: Inter + Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- jsPDF para exportar PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top lupa-navbar" id="mainNavbar">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="showSection('home')">
+      <img id="navLogo" src="" alt="LUPA" height="38" />
+      <span class="brand-text d-none d-sm-inline">LUPA</span>
+    </a>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <!-- Theme Toggle -->
+      <button class="btn btn-sm theme-toggle-btn" id="themeToggle" title="Cambiar tema">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+      <!-- Hamburger -->
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+    </div>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1 mt-2 mt-lg-0">
+        <li class="nav-item">
+          <a class="nav-link nav-btn" href="#" onclick="showSection('productos')">
+            <i class="bi bi-box-seam me-1"></i>Productos
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-btn" href="#" onclick="showSection('ventas')">
+            <i class="bi bi-cart-check me-1"></i>Registrar Ventas
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-btn" href="#" onclick="showSection('resumen')">
+            <i class="bi bi-bar-chart-line me-1"></i>Resumen Semanal
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-btn" href="#" onclick="showSection('compras')">
+            <i class="bi bi-bag-check me-1"></i>Lista de Compras
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== HOME ==================== -->
+<section id="section-home" class="lupa-section active">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <div class="lupa-hero-logo mb-3">
+        <img id="homeLogo" src="" alt="LUPA" class="home-logo" />
+      </div>
+      <h1 class="display-6 fw-bold brand-title">Gestión de Costos para Pequeños Negocios</h1>
+      <p class="lead text-muted mt-2">Organizá tus productos, registrá tus ventas y calculá tus ganancias del día de forma rápida y sencilla.</p>
+    </div>
+    <div class="row g-3 justify-content-center">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card home-card h-100 text-center p-3" onclick="showSection('productos')">
+          <div class="home-card-icon mb-2"><i class="bi bi-box-seam"></i></div>
+          <h5 class="fw-semibold">Productos</h5>
+          <p class="small text-muted mb-0">Agregá, editá y eliminá productos con su costo y mayorista.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card home-card h-100 text-center p-3" onclick="showSection('ventas')">
+          <div class="home-card-icon mb-2"><i class="bi bi-cart-check"></i></div>
+          <h5 class="fw-semibold">Registrar Ventas</h5>
+          <p class="small text-muted mb-0">Cargá los productos vendidos en el día y calculá tu ganancia.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card home-card h-100 text-center p-3" onclick="showSection('resumen')">
+          <div class="home-card-icon mb-2"><i class="bi bi-bar-chart-line"></i></div>
+          <h5 class="fw-semibold">Resumen Semanal</h5>
+          <p class="small text-muted mb-0">Consultá el historial de ganancias estimadas por día.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card home-card h-100 text-center p-3" onclick="showSection('compras')">
+          <div class="home-card-icon mb-2"><i class="bi bi-bag-check"></i></div>
+          <h5 class="fw-semibold">Lista de Compras</h5>
+          <p class="small text-muted mb-0">Generá automáticamente tu pedido agrupado por mayorista.</p>
+        </div>
+      </div>
+    </div>
+    <!-- Stats row -->
+    <div class="row g-3 mt-3 justify-content-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value" id="statProductos">0</div>
+          <div class="stat-label">Productos</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value" id="statMayoristas">0</div>
+          <div class="stat-label">Mayoristas</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value" id="statVentasHoy">0</div>
+          <div class="stat-label">Ítems vendidos hoy</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value gain-value" id="statGanancia">$0</div>
+          <div class="stat-label">Ganancia estimada hoy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PRODUCTOS ==================== -->
+<section id="section-productos" class="lupa-section">
+  <div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <h2 class="section-title mb-0"><i class="bi bi-box-seam me-2"></i>Productos</h2>
+      <button class="btn btn-primary-lupa" onclick="openProductModal()">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo Producto
+      </button>
+    </div>
+
+    <!-- Filtros -->
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-5">
+        <div class="input-group search-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="searchProductos" placeholder="Buscar por nombre o marca..." oninput="renderProductos()" />
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <select class="form-select" id="filterMayorista" onchange="renderProductos()">
+          <option value="">Todos los mayoristas</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <select class="form-select" id="sortProductos" onchange="renderProductos()">
+          <option value="nombre">Ordenar: Nombre A-Z</option>
+          <option value="costo_asc">Costo: Menor a Mayor</option>
+          <option value="costo_desc">Costo: Mayor a Menor</option>
+          <option value="mayorista">Mayorista A-Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Contador -->
+    <p class="text-muted small mb-3" id="productosCount"></p>
+
+    <!-- Grid de productos -->
+    <div class="row g-3" id="productosGrid"></div>
+
+    <!-- Empty state -->
+    <div id="productosEmpty" class="empty-state text-center py-5 d-none">
+      <i class="bi bi-box-seam display-4 mb-3 text-muted"></i>
+      <h5 class="text-muted">No hay productos todavía</h5>
+      <p class="text-muted small">Hacé clic en "Nuevo Producto" para empezar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VENTAS ==================== -->
+<section id="section-ventas" class="lupa-section">
+  <div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <h2 class="section-title mb-0"><i class="bi bi-cart-check me-2"></i>Registrar Ventas</h2>
+      <span class="badge bg-secondary" id="fechaHoy"></span>
+    </div>
+
+    <!-- Buscador de productos -->
+    <div class="card lupa-card mb-3 p-3">
+      <label class="form-label fw-semibold mb-2"><i class="bi bi-search me-1"></i>Agregar producto a la lista</label>
+      <div class="input-group search-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" id="searchVentas" placeholder="Escribí el nombre del producto..." oninput="filterVentasSearch()" autocomplete="off" />
+      </div>
+      <!-- Resultados del buscador -->
+      <div id="ventasSearchResults" class="search-dropdown d-none mt-1"></div>
+    </div>
+
+    <!-- Lista de ventas del día -->
+    <div class="card lupa-card mb-3">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span class="fw-semibold"><i class="bi bi-list-check me-1"></i>Lista del día</span>
+        <span class="badge badge-count" id="ventasCount">0 productos</span>
+      </div>
+      <div id="ventasList" class="p-2"></div>
+      <div id="ventasEmpty" class="text-center py-4 text-muted">
+        <i class="bi bi-cart display-5 mb-2"></i>
+        <p class="mb-0 small">Buscá un producto arriba para agregarlo a la lista.</p>
+      </div>
+      <!-- Totales -->
+      <div id="ventasTotales" class="d-none border-top p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Costo total estimado:</span>
+          <span class="fw-bold fs-5" id="ventasCostoTotal">$0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón cierre del día -->
+    <div class="text-center mt-3" id="btnCierreWrapper">
+      <button class="btn btn-success-lupa btn-lg px-5" onclick="openCierreModal()" id="btnCierre" disabled>
+        <i class="bi bi-check-circle me-2"></i>Cerrar el Día
+      </button>
+      <p class="text-muted small mt-2">Ingresá al menos un producto para cerrar el día.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== RESUMEN SEMANAL ==================== -->
+<section id="section-resumen" class="lupa-section">
+  <div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <h2 class="section-title mb-0"><i class="bi bi-bar-chart-line me-2"></i>Resumen Semanal</h2>
+      <button class="btn btn-outline-danger btn-sm" onclick="confirmLimpiarHistorial()">
+        <i class="bi bi-trash me-1"></i>Limpiar historial
+      </button>
+    </div>
+
+    <!-- Resumen total -->
+    <div class="row g-3 mb-4" id="resumenTotales">
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value" id="resumenDias">0</div>
+          <div class="stat-label">Días registrados</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value gain-value" id="resumenGananciaTotal">$0</div>
+          <div class="stat-label">Ganancia total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value" id="resumenPromedio">$0</div>
+          <div class="stat-label">Promedio diario</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center p-3">
+          <div class="stat-value" id="resumenMejorDia">$0</div>
+          <div class="stat-label">Mejor día</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de historial -->
+    <div class="card lupa-card">
+      <div class="card-header fw-semibold"><i class="bi bi-calendar3 me-1"></i>Historial de cierres</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="resumenTable">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Productos vendidos</th>
+              <th>Costo total</th>
+              <th>Efectivo + Virtual</th>
+              <th>Ganancia estimada</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="resumenBody"></tbody>
+        </table>
+      </div>
+      <div id="resumenEmpty" class="text-center py-5 text-muted d-none">
+        <i class="bi bi-bar-chart display-4 mb-3"></i>
+        <p>No hay cierres registrados todavía.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== LISTA DE COMPRAS ==================== -->
+<section id="section-compras" class="lupa-section">
+  <div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+      <h2 class="section-title mb-0"><i class="bi bi-bag-check me-2"></i>Lista de Compras</h2>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-outline-secondary btn-sm" onclick="copiarListaTexto()">
+          <i class="bi bi-clipboard me-1"></i>Copiar texto
+        </button>
+        <button class="btn btn-primary-lupa btn-sm" onclick="exportarPDF()">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Selector de fuente -->
+    <div class="card lupa-card mb-3 p-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold mb-1">Generar lista desde:</label>
+          <select class="form-select" id="comprasFuente" onchange="renderCompras()">
+            <option value="hoy">Ventas del día actual</option>
+            <option value="historial">Seleccionar cierre anterior</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6" id="comprasHistorialSelector" style="display:none">
+          <label class="form-label fw-semibold mb-1">Seleccionar día:</label>
+          <select class="form-select" id="comprasCierreSelect" onchange="renderCompras()"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista agrupada por mayorista -->
+    <div id="comprasContent"></div>
+
+    <!-- Empty state -->
+    <div id="comprasEmpty" class="empty-state text-center py-5 d-none">
+      <i class="bi bi-bag display-4 mb-3 text-muted"></i>
+      <h5 class="text-muted">No hay datos de ventas</h5>
+      <p class="text-muted small">Registrá ventas primero para generar la lista de compras.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODAL: PRODUCTO ==================== -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content lupa-modal">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="productModalLabel">Nuevo Producto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="productForm" novalidate>
+          <input type="hidden" id="productId" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="productNombre" placeholder="Ej: Arroz 1kg" required maxlength="80" />
+            <div class="invalid-feedback">El nombre es obligatorio.</div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Costo ($) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="productCosto" placeholder="0.00" min="0" step="0.01" required />
+              <div class="invalid-feedback">Ingresá un costo válido.</div>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Mayorista <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="productMayorista" placeholder="Ej: Distribuidora X" required maxlength="60" list="mayoristasList" />
+                <datalist id="mayoristasList"></datalist>
+              </div>
+              <div class="invalid-feedback">El mayorista es obligatorio.</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Marca <span class="text-muted small">(opcional)</span></label>
+            <input type="text" class="form-control" id="productMarca" placeholder="Ej: La Serenísima" maxlength="60" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Imagen <span class="text-muted small">(opcional)</span></label>
+            <input type="file" class="form-control" id="productImagen" accept="image/*" onchange="previewProductImage(event)" />
+            <div class="mt-2 text-center" id="productImagePreview"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary-lupa" onclick="saveProduct()">
+          <i class="bi bi-check-lg me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CIERRE DEL DÍA ==================== -->
+<div class="modal fade" id="cierreModal" tabindex="-1" aria-labelledby="cierreModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content lupa-modal">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="cierreModalLabel"><i class="bi bi-check-circle me-2"></i>Cierre del Día</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info-lupa mb-3">
+          <i class="bi bi-info-circle me-1"></i>
+          Ingresá el dinero disponible al final del día para calcular la ganancia estimada.
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Costo total de productos vendidos</label>
+          <div class="form-control-plaintext fw-bold fs-5" id="cierreCostoTotal">$0</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-semibold">Efectivo ($) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="cierreEfectivo" placeholder="0" min="0" step="0.01" value="0" oninput="calcularGanancia()" />
+            <div class="invalid-feedback">Ingresá un valor válido (puede ser 0).</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">Billetera Virtual ($) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="cierreVirtual" placeholder="0" min="0" step="0.01" value="0" oninput="calcularGanancia()" />
+            <div class="invalid-feedback">Ingresá un valor válido (puede ser 0).</div>
+          </div>
+        </div>
+        <div class="cierre-result p-3 rounded text-center">
+          <div class="small text-muted mb-1">Ganancia estimada</div>
+          <div class="fw-bold fs-3" id="cierreGanancia">$0</div>
+          <div class="small text-muted mt-1" id="cierreGananciaDetalle"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success-lupa" onclick="confirmarCierre()">
+          <i class="bi bi-check-circle me-1"></i>Confirmar Cierre
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CONFIRMAR ELIMINAR ==================== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content lupa-modal">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold" id="confirmTitle">Confirmar acción</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-2" id="confirmBody">¿Estás seguro?</div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirmBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: VER DETALLE CIERRE ==================== -->
+<div class="modal fade" id="detalleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content lupa-modal">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="detalleModalTitle">Detalle del Cierre</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detalleModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notifications -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="lupa-toast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Images data -->
+<script src="assets/images_data.js"></script>
+<!-- App JS -->
+<script src="app.js"></script>
+</body>
+</html>
